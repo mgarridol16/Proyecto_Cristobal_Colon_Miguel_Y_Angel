@@ -254,16 +254,294 @@ Todas las peticiones y respuestas utilizan el formato `application/json`.
 }
 ```
 
+#### Asignar una misión a una nave
+
+* **Método HTTP:** `POST`
+
+* **URL:** `/api/asignarMision/`
+
+* **Parámetros del cuerpo (JSON):**
+
+  * `nombre` *(string, obligatorio)*: Nombre de la misión.
+
+  * `nave_id` *(entero, obligatorio)*: Identificador de la nave. No debe tener ninguna misión en curso.
+
+  * `tripulacion` *(array de objetos, obligatorio)*: Cada objeto contiene:
+    * `id_usuario` *(entero)*: Identificador del usuario, que debe estar disponible (sin otras misiones en curso).
+    * `rol_en_mision` *(string)*: `CAPITAN` o `TRIPULANTE`. Solo un usuario con rango `CAPITAN` puede ocupar el rol de capitán.
+
+  La tripulación debe cumplir los límites de la nave: una `PEQUENA` admite 4 tripulantes, una `MEDIANA` de 8 a 10 y una `GRANDE` de 11 a 30, además de 1 capitán (2 en el caso de las naves grandes).
+
+* **Ejemplo de petición JSON** (nave pequeña: 1 capitán + 3 tripulantes):
+
+```json
+{
+  "nombre": "Misión a Proxima Centauri",
+  "nave_id": 3,
+  "tripulacion": [
+    {
+      "id_usuario": 1,
+      "rol_en_mision": "CAPITAN"
+    },
+    {
+      "id_usuario": 2,
+      "rol_en_mision": "TRIPULANTE"
+    },
+    {
+      "id_usuario": 5,
+      "rol_en_mision": "TRIPULANTE"
+    },
+    {
+      "id_usuario": 7,
+      "rol_en_mision": "TRIPULANTE"
+    }
+  ]
+}
+```
+
+* **Ejemplo de respuesta JSON (`201 Created`):**
+
+```json
+{
+  "mensaje": "Misión asignada correctamente",
+  "id_mision": 25,
+  "nombre": "Misión a Proxima Centauri",
+  "nave": "SSV Santa María",
+  "estado": "EN_CURSO",
+  "num_tripulantes": 4
+}
+```
+
+* **Ejemplos de respuestas de error (`400 Bad Request`):**
+
+```json
+{
+  "error": "La nave SSV Santa María ya tiene una misión en curso"
+}
+```
+
+```json
+{
+  "error": "El usuario Laura Gómez ya participa en otra misión en curso"
+}
+```
+
+```json
+{
+  "error": "La nave SSV Santa María necesita 2 capitanes"
+}
+```
+
+* **Ejemplo de respuesta de error (`404 Not Found` si la nave no existe):**
+
+```json
+{
+  "error": "Nave no encontrada"
+}
+```
+
+#### Finalizar una misión
+
+* **Método HTTP:** `POST`
+
+* **URL:** `/api/finalizarMision/`
+
+* **Parámetros del cuerpo (JSON):**
+
+  * `id_mision` *(entero, obligatorio)*: Identificador de la misión a cerrar.
+
+  * `resultado` *(string, obligatorio)*: `EXITO` o `FRACASO`.
+
+  * `exoplanetas` *(array de strings, opcional)*: Nombres de los exoplanetas descubiertos. Solo se registran si `resultado` es `EXITO`. Los nombres no pueden repetirse dentro de la petición ni coincidir con exoplanetas ya existentes en la base de datos.
+
+* **Ejemplo de petición JSON:**
+
+```json
+{
+  "id_mision": 25,
+  "resultado": "EXITO",
+  "exoplanetas": [
+    "Proxima Centauri b"
+  ]
+}
+```
+
+* **Ejemplo de respuesta JSON (`200 OK`):**
+
+```json
+{
+  "mensaje": "Misión finalizada correctamente",
+  "id_mision": 25,
+  "nombre": "Misión a Proxima Centauri",
+  "estado": "FINALIZADA",
+  "resultado": "EXITO",
+  "exoplanetas_creados": [
+    "Proxima Centauri b"
+  ]
+}
+```
+
+* **Ejemplos de respuestas de error (`400 Bad Request`):**
+
+```json
+{
+  "error": "La misión ya está finalizada, no se puede modificar"
+}
+```
+
+```json
+{
+  "error": "El resultado debe ser EXITO o FRACASO"
+}
+```
+
+```json
+{
+  "error": "Ya existe un exoplaneta llamado Proxima Centauri b"
+}
+```
+
+* **Ejemplo de respuesta de error (`404 Not Found` si la misión no existe):**
+
+```json
+{
+  "error": "Misión no encontrada"
+}
+```
+
+#### Consultar la tripulación de una misión
+
+* **Método HTTP:** `GET`
+
+* **URL:** `/api/consultarTripulacionMision/<int:id>/`
+
+* **Parámetros de ruta:** `id` (entero, identificador de la misión).
+
+* **Ejemplo de respuesta JSON (`200 OK`):**
+
+```json
+[
+  {
+    "id_usuario": 1,
+    "nombre": "Carlos Mendoza",
+    "rol": "CAPITAN",
+    "rol_en_mision": "CAPITAN"
+  },
+  {
+    "id_usuario": 2,
+    "nombre": "Laura Gómez",
+    "rol": "TRIPULANTE",
+    "rol_en_mision": "TRIPULANTE"
+  }
+]
+```
+
+* **Ejemplo de respuesta de error (`404 Not Found` si la misión no existe):**
+
+```json
+{
+  "error": "Misión no encontrada"
+}
+```
+
+#### Consultar los exoplanetas descubiertos por un capitán
+
+* **Método HTTP:** `GET`
+
+* **URL:** `/api/consultarExoplanetasCapitan/<int:id>/`
+
+* **Parámetros de ruta:** `id` (entero, identificador del usuario). Debe tener rango `CAPITAN`.
+
+* **Nota:** Solo se devuelven los exoplanetas descubiertos en las misiones finalizadas con éxito en las que el usuario participó **con el rol de capitán a bordo**.
+
+* **Ejemplo de respuesta JSON (`200 OK`):**
+
+```json
+[
+  {
+    "id": 5,
+    "nombre": "Proxima Centauri b",
+    "fecha_descubrimiento": "2026-11-20T09:41:27.123456Z",
+    "mision": "Misión a Proxima Centauri"
+  }
+]
+```
+
+* **Ejemplos de respuestas de error (`400 Bad Request` si el usuario no tiene rango de capitán):**
+
+```json
+{
+  "error": "El usuario Laura Gómez no tiene rango de capitán"
+}
+```
+
+* **Ejemplo de respuesta de error (`404 Not Found` si el usuario no existe):**
+
+```json
+{
+  "error": "Usuario no encontrado"
+}
+```
+
 ---
 
-## Reparto de tareas del equipo
+## 4. Pruebas
+
+El proyecto incluye una batería de **74 pruebas automatizadas** escritas con el framework `django.test` del propio Django y ubicadas en el fichero `expediciones/tests.py`. Las pruebas se organizan en 10 clases `TestCase` agrupadas en dos bloques.
+
+### 4.1. Pruebas de los modelos y sus restricciones (25 pruebas)
+
+* **`PruebasModeloNave` (6):** número de capitanes necesarios por tipo de nave, límites de tripulación y validación de la capacidad mediante `full_clean()`, además de la unicidad del nombre.
+
+* **`PruebasModeloMision` (6):** misión sin nave, solo una misión en curso por nave, resultado obligatorio al finalizar, finalización con éxito o fracaso y misión finalizada inmutable.
+
+* **`PruebasModeloAsignacionTripulacion` (5):** tripulante sin rango de capitán, usuario en dos misiones en curso simultáneas, duplicados de usuario en la misma misión y asignaciones a misiones finalizadas.
+
+* **`PruebasModeloExoplaneta` (4):** registro de exoplanetas únicamente en misiones finalizadas con éxito y unicidad del nombre.
+
+* **`PruebasModeloUsuario` (4):** disponibilidad del usuario según sus misiones y relación de características.
+
+### 4.2. Pruebas de la API REST (49 pruebas)
+
+* **`PruebasCRUDUsuario` (14):** creación, consulta, modificación y eliminación de usuarios, validando además los errores de campos, roles inválidos y usuarios en misión en curso.
+
+* **`PruebasServicioAsignarMision` (16):** asignación correcta de la tripulación y todas las reglas de negocio (nave ocupada, usuario ocupado, rango de capitán, capacidad mínima/máxima, capitanes insuficientes, inexistentes, JSON inválido, etc.).
+
+* **`PruebasServicioFinalizarMision` (11):** finalización con éxito o fracaso, registro de exoplanetas, misiones ya finalizadas, resultados inválidos y nombres de exoplaneta repetidos o existentes.
+
+* **`PruebasServicioConsultarTripulacion` (3):** listado de la tripulación con sus roles, misión inexistente y método no permitido.
+
+* **`PruebasServicioConsultarExoplanetasCapitan` (5):** consulta de exoplanetas según la participación como capitán, usuario sin rango de capitán, inexistente y método no permitido.
+
+Cada clase sigue la misma estructura: un método `setUp()` que crea los datos de prueba y métodos de prueba de éxito (`test_..._EXITO`) y de fallo (`test_..._FALLO`) que llaman a los endpoints con `json.dumps` y `content_type='application/json'`, comprobando el código HTTP devuelto y el contenido de la respuesta.
+
+### 4.3. Cómo ejecutar las pruebas
+
+Con el entorno virtual activado y desde el directorio `ProyectoCristobalColonGalactico/`:
+
+```bash
+python manage.py test expediciones
+```
+
+Django crea una base de datos de prueba aislada (no afecta a la base de datos del proyecto) y muestra el resultado de las 74 pruebas:
+
+```
+Ran 74 tests in 0.053s
+
+OK
+```
+
+---
+
+## 5. Trabajo realizado
 
 * **Ángel:**
   * **RF1:** Diseño y creación de todos los modelos en Django (`Caracteristica`, `Usuario`, `Nave`, `Mision`, `AsignacionTripulacion`, `Exoplaneta`) y sus validaciones.
   * **RF3.1:** Desarrollo del CRUD completo de usuarios en la API REST (`obtenerTodosUsuarios`, `obtenerUsuario`, `aniadirUsuario`, `modificarUsuario`, `eliminarUsuario`).
-  * **Documentación:** Redacción de los 3 primeros apartados del `README.md` (Descripción del proyecto, Instalación y ejecución, y Documentación de la API).
+  * **Documentación:** Redacción de los apartados 1, 2 y 3.1 del `README.md` (Descripción del proyecto, Instalación y ejecución, y documentación del CRUD de usuarios).
 
 * **Miguel:**
   * **RF2:** Desarrollo de los comandos personalizados y scripts de generación de datos de prueba con `Faker` (`generar_datos`).
-  * **RF3:** Desarrollo de los endpoints 2,3,4,5.
-  * **Documentación:** Redacción de los últimos apartados del `README.md`.
+  * **RF3:** Desarrollo de los endpoints 2, 3, 4 y 5 (`asignarMision`, `finalizarMision`, `consultarTripulacionMision`, `consultarExoplanetasCapitan`).
+  * **RA5:** Desarrollo de la batería de 74 pruebas automatizadas de modelos y API REST (`expediciones/tests.py`).
+  * **Documentación:** Redacción de la documentación de los endpoints 3.2 a 3.5 y del apartado 4 (Pruebas) del `README.md`.
