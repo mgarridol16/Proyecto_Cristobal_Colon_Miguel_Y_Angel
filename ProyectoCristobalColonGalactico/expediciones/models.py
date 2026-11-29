@@ -79,7 +79,7 @@ class Nave(models.Model):
         if self.tipo == self.GRANDE:
             capitanes = 2
         return capitanes
- 
+
     def minimo_tripulantes(self):
         minimo = 0
         if self.tipo == self.PEQUENA:
@@ -89,7 +89,7 @@ class Nave(models.Model):
         elif self.tipo == self.GRANDE:
             minimo = 11
         return minimo
- 
+
     def maximo_tripulantes(self):
         maximo = 0
         if self.tipo == self.PEQUENA:
@@ -99,7 +99,7 @@ class Nave(models.Model):
         elif self.tipo == self.GRANDE:
             maximo = 30
         return maximo
- 
+
     def clean(self):
         minimo = self.minimo_tripulantes()
         maximo = self.maximo_tripulantes()
@@ -107,10 +107,10 @@ class Nave(models.Model):
             raise ValidationError(
                 f"Una nave {self.get_tipo_display().lower()} debe tener entre {minimo} y {maximo} tripulantes."
             )
- 
+
     def __str__(self):
         return f"{self.nombre} [{self.get_tipo_display()} - Cap: {self.capacidad_tripulantes}]"
- 
+
 
 class Mision(models.Model):
     EN_CURSO = 'EN_CURSO'
@@ -147,6 +147,9 @@ class Mision(models.Model):
             mision_anterior = Mision.objects.get(pk=self.pk)
             if mision_anterior.estado == self.FINALIZADA:
                 raise ValidationError("No se puede modificar una misión que ya ha finalizado.")
+
+        if self.nave_id is None:
+            raise ValidationError("Una misión debe tener una nave asignada.")
 
         if self.estado == self.EN_CURSO:
             otras_misiones_nave = Mision.objects.filter(nave=self.nave, estado=self.EN_CURSO)

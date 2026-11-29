@@ -290,10 +290,21 @@ def finalizar_mision(request):
 
         if mision.estado == Mision.FINALIZADA:
             return JsonResponse({'error': 'La misión ya está finalizada, no se puede modificar'}, status=400)
-
         resultados_validos = [Mision.EXITO, Mision.FRACASO]
         if resultado not in resultados_validos:
             return JsonResponse({'error': 'El resultado debe ser EXITO o FRACASO'}, status=400)
+
+        # Antes de modificar la misión, comprobamos que los nombres de exoplaneta sean válidos
+        if resultado == Mision.EXITO:
+            nombres_repetidos = []
+            for nombre_planeta in exoplanetas:
+                if nombre_planeta in nombres_repetidos:
+                    return JsonResponse({'error': f'El exoplaneta {nombre_planeta} aparece más de una vez'}, status=400)
+
+                nombres_repetidos.append(nombre_planeta)
+
+                if Exoplaneta.objects.filter(nombre=nombre_planeta).exists():
+                    return JsonResponse({'error': f'Ya existe un exoplaneta llamado {nombre_planeta}'}, status=400)
 
         mision.estado = Mision.FINALIZADA
         mision.resultado = resultado
@@ -303,15 +314,7 @@ def finalizar_mision(request):
         exoplanetas_creados = []
 
         if resultado == Mision.EXITO:
-            nombres_repetidos = []
             for nombre_planeta in exoplanetas:
-                if nombre_planeta in nombres_repetidos:
-                    return JsonResponse({'error': f'El exoplaneta {nombre_planeta} aparece más de una vez'}, status=400)
-                nombres_repetidos.append(nombre_planeta)
-
-                if Exoplaneta.objects.filter(nombre=nombre_planeta).exists():
-                    return JsonResponse({'error': f'Ya existe un exoplaneta llamado {nombre_planeta}'}, status=400)
-
                 exoplaneta = Exoplaneta.objects.create(nombre=nombre_planeta, mision=mision)
                 exoplanetas_creados.append(exoplaneta.nombre)
 
@@ -362,7 +365,11 @@ def consultar_exoplanetas_capitan(request, id):
         if capitan.rol != Usuario.CAPITAN:
             return JsonResponse({'error': f'El usuario {capitan.nombre} no tiene rango de capitán'}, status=400)
 
-        exoplanetas = Exoplaneta.objects.filter(mision__asignaciones__usuario=capitan)
+        # Solo cuentan las misiones en las que participó con rol de capitán
+        exoplanetas = Exoplaneta.objects.filter(
+            mision__asignaciones__usuario=capitan,
+            mision__asignaciones__rol_en_mision=Usuario.CAPITAN
+        )
 
         lista_exoplanetas = []
         for exoplaneta in exoplanetas:
