@@ -80,7 +80,7 @@ python manage.py generar_datos
 python manage.py runserver
 ```
 
-La API quedará disponible en `http://127.0.0.1:8000/api/`.
+La API quedará disponible en `http://127.0.0.1:8103/api/`.
 
 ## 3. Documentación de la API
 
