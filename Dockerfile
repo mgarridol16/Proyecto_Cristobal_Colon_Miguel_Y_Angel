@@ -15,5 +15,5 @@ RUN mkdir -p /data
 
 EXPOSE 8103
 
-CMD ["gunicorn", "ejemplo.wsgi:application", "--bind", "0.0.0.0:8103"]
+CMD ["gunicorn", "ProyectoCristobalColonGalactico.wsgi:application", "--bind", "0.0.0.0:8103"]
 

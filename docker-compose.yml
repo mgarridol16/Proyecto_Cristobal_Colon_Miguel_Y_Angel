@@ -3,7 +3,8 @@ services:
     build: .
     container_name: proyecto-cristobal-colon
     restart: unless-stopped
-
+    volumes:
+      - django_data:/app/media
     ports:
       - "8103:8103"
 
@@ -13,5 +14,5 @@ services:
       DJANGO_ALLOWED_HOSTS: "192.168.100.8,localhost,127.0.0.1"
       DJANGO_DB_PATH: "/data/db.sqlite3"
 
-    volumes:
-      - django_data:/data
+volumes:
+ django_data:
