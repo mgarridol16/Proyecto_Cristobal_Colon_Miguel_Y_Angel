@@ -1,0 +1,266 @@
+{
+  "info": {
+    "_postman_id": "d71795ec-c99a-4b0a-8cac-745687aef61b",
+    "name": "API-CristobalColonGalactico",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58149397",
+    "_collection_link": "https://go.postman.co/collection/58149397-d71795ec-c99a-4b0a-8cac-745687aef61b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GetUsuarios",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/obtenerTodosUsuarios/",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "obtenerTodosUsuarios",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ObtenerUsuario",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/obtenerUsuario/3",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "obtenerUsuario",
+            "3"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "AddUsuario",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nombre\": \"Alberto\",\r\n    \"rol\": \"TRIPULANTE\",\r\n    \"caracteristicas\": [\"MISIONES_LARGAS\",\"CONFLICTIVO\"]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/aniadirUsuario/",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "aniadirUsuario",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ModificarUsuario",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nombre\": \"Ángel  Modificado\",\r\n    \"rol\": \"CAPITAN\",\r\n    \"caracteristicas\": []\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/modificarUsuario/3/",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "modificarUsuario",
+            "3",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Borrarusuario",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/eliminarUsuario/4/",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "eliminarUsuario",
+            "4",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "AsignarMision",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nombre\": \"Expedición Alfa \",\r\n    \"nave_id\": 4,\r\n    \"tripulacion\": [\r\n        {\r\n            \"id_usuario\": 6,\r\n            \"rol_en_mision\": \"CAPITAN\"\r\n        },\r\n        {\r\n            \"id_usuario\": 7,\r\n            \"rol_en_mision\": \"TRIPULANTE\"\r\n        }\r\n    ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/asignarMision/",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "asignarMision",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "FinalizarMision",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"id_mision\": 1,\r\n    \"resultado\": \"EXITO\",\r\n    \"exoplanetas\": [\"Kepler-186f\", \"Proxima Centauri b\"]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/finalizarMision/",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "finalizarMision",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ConsultarTripulación",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/consultarTripulacionMision/4",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "consultarTripulacionMision",
+            "4"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ConsultarExoplanetasCapitan",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://192.168.100.8:8103/api/consultarExoplanetasCapitan/3/",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "100",
+            "8"
+          ],
+          "port": "8103",
+          "path": [
+            "api",
+            "consultarExoplanetasCapitan",
+            "3",
+            ""
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
